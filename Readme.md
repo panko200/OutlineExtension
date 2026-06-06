@@ -1,9 +1,9 @@
 # プラグイン情報
 
-[![Release](https://img.shields.io/github/v/release/panko200/SAM3CutoutPlugin)](https://github.com/panko200/SAM3CutoutPlugin)
-[![Downloads](https://img.shields.io/github/downloads/panko200/SAM3CutoutPlugin/total)](https://github.com/panko200/SAM3CutoutPlugin/releases/latest)
-[![License](https://img.shields.io/github/license/panko200/SAM3CutoutPlugin)](https://github.com/panko200/SAM3CutoutPlugin/blob/master/LICENSE)
-[![Last Commit](https://img.shields.io/github/last-commit/panko200/SAM3CutoutPlugin)](https://github.com/panko200/SAM3CutoutPlugin/commits/master)
+[![Release](https://img.shields.io/github/v/release/panko200/OutlineExtension)](https://github.com/panko200/OutlineExtension)
+[![Downloads](https://img.shields.io/github/downloads/panko200/OutlineExtension/total)](https://github.com/panko200/OutlineExtension/releases/latest)
+[![License](https://img.shields.io/github/license/panko200/OutlineExtension)](https://github.com/panko200/OutlineExtension/blob/master/LICENSE)
+[![Last Commit](https://img.shields.io/github/last-commit/panko200/OutlineExtension)](https://github.com/panko200/OutlineExtension/commits/master)
 
 縁取り（拡張）  
 製作者：Panko200  

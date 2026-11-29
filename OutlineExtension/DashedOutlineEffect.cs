@@ -1,4 +1,4 @@
-﻿using OutlineExtension;
+using OutlineExtension;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
@@ -28,8 +28,15 @@ namespace OutlineExtension
 
     public enum LineAlignment
     {
+        [Display(Name = "テクスチャが手前")] Outer = 1,
+        [Display(Name = "両側に渡って")] Both = 2,
+        [Display(Name = "テクスチャでクリッピング")] Inner = 3
+    }
+
+    public enum StrokePosition
+    {
         [Display(Name = "外側")] Outer = 1,
-        [Display(Name = "両側")] Both = 2,
+        [Display(Name = "中心")] Center = 2,
         [Display(Name = "内側")] Inner = 3
     }
 
@@ -91,20 +98,50 @@ namespace OutlineExtension
                     OnPropertyChanged(nameof(IsShortDashVisible));
                     OnPropertyChanged(nameof(IsDoubleLineGapVisible));
                     OnPropertyChanged(nameof(IsWavyVisible));
+                    OnPropertyChanged(nameof(IsWavyFillVisible));
                     OnPropertyChanged(nameof(IsPhaseVisible));
                 }
             }
         }
         private LineType _lineType = LineType.Solid;
 
-        [Display(GroupName = "縁取り", Name = "線の描画", Description = "縁取りを描画する位置を指定します。")]
+        [Display(GroupName = "縁取り", Name = "線の描画", Description = "元画像（テクスチャ）との前後関係・クリッピングを指定します。")]
         [EnumComboBox]
-        public LineAlignment Alignment { get => _alignment; set => Set(ref _alignment, value); }
+        public LineAlignment Alignment
+        {
+            get => _alignment;
+            set
+            {
+                if (Set(ref _alignment, value))
+                {
+                    OnPropertyChanged(nameof(IsWavyFillVisible));
+                }
+            }
+        }
         private LineAlignment _alignment = LineAlignment.Outer;
+
+        [Display(GroupName = "縁取り", Name = "線の処理", Description = "輪郭に対して線の基準位置をどこに配置するかを指定します。（外側 / 中心 / 内側）")]
+        [EnumComboBox]
+        public StrokePosition StrokePosition
+        {
+            get => _strokePosition;
+            set
+            {
+                if (Set(ref _strokePosition, value))
+                {
+                    OnPropertyChanged(nameof(IsWavyFillVisible));
+                }
+            }
+        }
+        private StrokePosition _strokePosition = StrokePosition.Center;
 
         [Display(GroupName = "縁取り", Name = "太さ", Description = "縁取りの太さを指定します。")]
         [AnimationSlider("F1", "px", 0.1f, 10.0f)]
         public Animation StrokeWidth { get; } = new Animation(3.0f, 0.1f, 1000.0f);
+
+        [Display(GroupName = "縁取り", Name = "オフセット", Description = "縁取りの方向に沿って輪郭をずらします。（外側・中心：＋で外側へ / 内側：＋で内側へ）")]
+        [AnimationSlider("F1", "px", -100.0f, 100.0f)]
+        public Animation OutlineOffset { get; } = new Animation(0.0f, -1000.0f, 1000.0f);
 
         [Display(GroupName = "縁取り", Name = "ぼかし", Description = "縁取りをぼかす強さを指定します。")]
         [AnimationSlider("F1", "px", 0.0f, 5.0f)]
@@ -123,6 +160,9 @@ namespace OutlineExtension
         public bool IsShortDashVisible => LineType == LineType.Chained;
         public bool IsDoubleLineGapVisible => LineType == LineType.Double;
         public bool IsWavyVisible => LineType == LineType.Wavy;
+        public bool IsWavyFillVisible =>
+            LineType == LineType.Wavy &&
+            (StrokePosition != StrokePosition.Center || Alignment != LineAlignment.Both);
         public bool IsPhaseVisible => LineType == LineType.Dotted || LineType == LineType.Dashed || LineType == LineType.Chained || LineType == LineType.Wavy;
 
         // 破線・鎖線設定
@@ -158,6 +198,12 @@ namespace OutlineExtension
         [ShowPropertyEditorWhen(nameof(IsWavyVisible), true)]
         public Animation WaveFrequency { get; } = new Animation(10.0f, 1.0f, 100.0f);
 
+        [Display(GroupName = "波線設定", Name = "波の内側を塗る", Description = "ON：元画像と波線の間を塗りつぶす（波型縁取り） / OFF：一定太さの波線ストロークを描画する")]
+        [ToggleSlider]
+        [ShowPropertyEditorWhen(nameof(IsWavyFillVisible), true)]
+        public bool WaveFillBase { get => _waveFillBase; set => Set(ref _waveFillBase, value); }
+        private bool _waveFillBase = false;
+
         // 位相アニメーション
         [Display(GroupName = "破線・波線設定", Name = "動かす(位相)", Description = "破線や点線、波線の位置をずらします。時間経過でアニメーションさせることで、線を走らせることができます。")]
         [AnimationSlider("F1", "px", -1000.0f, 1000.0f)]
@@ -165,11 +211,11 @@ namespace OutlineExtension
         public Animation Phase { get; } = new Animation(0.0f, -10000.0f, 10000.0f);
 
         // 変形設定
-        [Display(GroupName = "縁取り / 描画", Name = "X", Description = "縁取りのX座標 of ずらしを指定します。")]
+        [Display(GroupName = "縁取り / 描画", Name = "X", Description = "縁取りのX座標のずらしを指定します。")]
         [AnimationSlider("F1", "px", -500.0f, 500.0f)]
         public Animation OffsetX { get; } = new Animation(0.0f, -10000.0f, 10000.0f);
 
-        [Display(GroupName = "縁取り / 描画", Name = "Y", Description = "縁取りのY座標 of ずらしを指定します。")]
+        [Display(GroupName = "縁取り / 描画", Name = "Y", Description = "縁取りのY座標のずらしを指定します。")]
         [AnimationSlider("F1", "px", -500.0f, 500.0f)]
         public Animation OffsetY { get; } = new Animation(0.0f, -100000.0f, 10000.0f);
 
@@ -202,7 +248,7 @@ namespace OutlineExtension
         public override IEnumerable<string> CreateExoVideoFilters(int keyFrameIndex, ExoOutputDescription exoOutputDescription) => [];
         public override IVideoEffectProcessor CreateVideoEffect(IGraphicsDevicesAndContext devices) => new OutlineExtensionEffectProcessor(devices, this);
         protected override IEnumerable<IAnimatable> GetAnimatables() => [
-            StrokeWidth, Blur, Opacity, DashLength, GapLength, ShortDashLength, DoubleLineGap, WaveAmplitude, WaveFrequency, Phase, OffsetX, OffsetY, Scale, Rotation, AlphaThreshold
+            StrokeWidth, OutlineOffset, Blur, Opacity, DashLength, GapLength, ShortDashLength, DoubleLineGap, WaveAmplitude, WaveFrequency, Phase, OffsetX, OffsetY, Scale, Rotation, AlphaThreshold
         ];
     }
 }

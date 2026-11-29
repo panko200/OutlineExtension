@@ -29,10 +29,10 @@ YukkuriMovieMaker4 にて動作するプラグインです。
 ## 注意点
 
 OS : Windows11 (64bit)  
-ゆっくりMovieMaker4 : v4.53.0.1  
+ゆっくりMovieMaker4 : v4.55.1.1  
 CPU : Ryzen 7 9700X  
 GPU : NVIDIA Geforce RTX 4070 Ti  
-RAM : DDR5 32GB x2 (64GB)  
+RAM : DDR5 64GB  
 にて動作確認をしています。
 
 ### 運用上の注意
@@ -45,6 +45,11 @@ _免責事項: 作者は、本プラグインの使用または使用不能に�
 
 v0.1.0  
 公開
+
+v1.0.0  
+いくつかの問題を修正  
+パラメータ「線の処理」を追加  
+パラメータ「オフセット」を追加
 
 ## ライセンス
 
